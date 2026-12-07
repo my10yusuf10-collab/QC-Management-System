@@ -1,4 +1,3 @@
-firebase.initializeApp(FIREBASE_CONFIG);
 const auth=firebase.auth(),db=firebase.firestore();
 db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
 const $=s=>document.querySelector(s),DOM='@qcsasirangan.com',TS=()=>firebase.firestore.FieldValue.serverTimestamp();
@@ -50,7 +49,7 @@ sheet:()=>{if(!S)return top('Memuat…')+'<div class=wrap>Memuat data…</div>';
  ${S.rows.map((r,i)=>`<div class=row><div class=rh><b>${i+1}</b>${t.lbl?`<input class="cell lbl" data-i=${i} data-k=lbl placeholder="${t.lbl}" value="${esc(r.lbl)}" ${ro?'disabled':''}>`:''}<span class=res id=r${i}>—</span>${ro?'':`<button data-a=del data-i=${i}>✕</button>`}</div><div class="g g${t.f.length}">${t.f.map(([k,l])=>`<label>${l}<input class=cell data-i=${i} data-k=${k} inputmode=decimal value="${esc(r[k])}" ${ro?'disabled':''}></label>`).join('')}</div></div>`).join('')}
  <div class=avg>Rata-rata: <span id=avg>—</span></div>
  <div class=btns>${ro?'':'<button class="btn alt" data-a=add>+ Tambah baris</button>'}<button class="btn gold" data-a=pdfS>📄 PDF & Bagikan</button></div>
- ${canEdit('process')?(fin?'<button class="btn alt" data-a=reopen>🔓 Buka kunci</button>':'<button class=btn data-a=final>✅ Finalkan</button>'):''}
+ ${canEdit('process')?(fin?'<button class="btn alt" data-a=reopen>🔓 Buka kunci</button>':'<button class="btn data-a=final">✅ Finalkan</button>'):''}
  <button class="btn alt" data-a=audit>🕘 Jejak perubahan</button><div id=aud></div></div>`},
 history:()=>{const l=cur=(hist||[]).filter(s=>(!hf.t||s.type==hf.t)&&(!hf.s||s.shift==hf.s)&&(!hf.d||s.date==hf.d));
  return top('Riwayat',hist?l.length+' lembar':'Memuat…')+`<div class=wrap><div class="g g3"><select data-c=flt data-f=t><option value="">Semua jenis</option>${Object.entries(T).map(([k,t])=>`<option value=${k} ${hf.t==k?'selected':''}>${t.s}</option>`).join('')}</select><select data-c=flt data-f=s><option value="">Semua shift</option>${[1,2,3].map(n=>`<option ${hf.s==n?'selected':''}>${n}</option>`).join('')}</select><input type=date data-c=flt data-f=d value="${hf.d||''}"></div>
