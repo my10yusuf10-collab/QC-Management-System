@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function inn() { return request.auth != null && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function role() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+    function spvEdit(d) { return role() == 'spv' && exists(/databases/$(database)/documents/settings/$(d)) && get(/databases/$(database)/documents/settings/$(d)).data.spvCanEdit == true; }
+    function canR(d) { return inn() && (role() == d || role() == 'spv'); }
+    function canW(d) { return inn() && (role() == d || spvEdit(d)); }
+
+    match /users/{u} { allow read: if request.auth != null && request.auth.uid == u; }
+    match /settings/{d} {
+      allow read: if inn();
+      allow write: if inn() && role() == 'spv';
+    }
+    match /process_sheets/{id} {
+      allow read: if canR('process');
+      allow create, update: if canW('process');
+      match /audit/{a} {
+        allow read: if canR('process');
+        allow create: if canW('process');
+      }
+    }
+    match /fg_data/{id} { allow read: if canR('fg'); allow create, update: if canW('fg'); }
+    match /rm_data/{id} { allow read: if canR('rm'); allow create, update: if canW('rm'); }
+  }
+}

@@ -1,0 +1,87 @@
+# QC Sasirangan — Quality Control Management System
+
+Web app (Firebase) yang dibungkus jadi APK Android lewat GitHub Actions. Tanpa Android Studio, gratis (paket Spark).
+
+## Isi
+- Login 6 akun + role: **fg, rm, process (3 analis), spv** (SPV = hanya lihat, kecuali saklar divisi diaktifkan)
+- Process Analys: **FFA (9 baris), AV (10), Kadar Lemak (10), Kadar Air (7, ada no. botol)**, hasil otomatis, tambah/hapus baris
+- Shift 1/2/3, status Draft/Final, jejak perubahan (siapa, kapan, nilai lama→baru)
+- Riwayat + filter, PDF rapi + tanda tangan, bagikan WA/email, ekspor CSV
+- Real-time, mode offline otomatis, keamanan lewat Firestore Rules
+- FG, RM, Process Field = "Segera hadir"
+
+---
+## LANGKAH 1 — Siapkan Firebase
+1. https://console.firebase.google.com → **Add project** (nama bebas).
+2. **Build → Authentication → Get started → Sign-in method → Email/Password → Enable.**
+3. **Build → Firestore Database → Create database** → pilih lokasi `asia-southeast2 (Jakarta)` → mode **Production**.
+4. **Project settings (ikon roda gigi) → Your apps → ikon `</>` (Web)** → daftarkan app → salin objek `firebaseConfig`.
+5. Buka file `src/firebase-config.js`, ganti semua nilai `ISI_...` dengan milikmu.
+
+## LANGKAH 2 — Buat 6 akun
+**Authentication → Users → Add user.** Login di aplikasi cukup mengetik username (bagian sebelum `@`).
+
+| Username | Email di Firebase | Role |
+|---|---|---|
+| fg | fg@qcsasirangan.com | fg |
+| rm | rm@qcsasirangan.com | rm |
+| process1 | process1@qcsasirangan.com | process |
+| process2 | process2@qcsasirangan.com | process |
+| process3 | process3@qcsasirangan.com | process |
+| spv | spv@qcsasirangan.com | spv |
+
+Buat password kuat untuk tiap akun. **Salin UID** setiap user (kolom "User UID").
+
+## LANGKAH 3 — Daftarkan role di Firestore
+**Firestore → Start collection** → ID koleksi: `users`. Untuk tiap akun, **Document ID = UID akun tersebut**, dengan 2 field (string):
+- `role` = `fg` / `rm` / `process` / `spv`
+- `name` = nama tampil (mis. `Analis Shift 1`, `Supervisor`)
+
+> Tanpa dokumen ini, akun tidak bisa masuk. Ganti password/nonaktifkan akun: lewat Authentication di console.
+
+## LANGKAH 4 — Pasang Security Rules
+**Firestore → Rules** → hapus isi lama → tempel isi file `firestore.rules` → **Publish**.
+Ini yang benar-benar mengunci akses: akun FG tidak bisa membaca data Process walau lewat jalur lain.
+
+## LANGKAH 5 — Upload ke GitHub
+1. https://github.com → **New repository** (Private disarankan), branch `main`.
+2. Upload **semua isi** zip ini (termasuk folder `.github`; folder berawalan titik kadang tidak ikut saat drag-drop di HP/web, jadi cek bahwa `.github/workflows/build-apk.yml` ada). Alternatif lewat komputer:
+```
+git init && git add . && git commit -m "init"
+git branch -M main
+git remote add origin https://github.com/USERNAME/NAMA-REPO.git
+git push -u origin main
+```
+3. Tab **Actions** → workflow **Build APK** berjalan otomatis (atau klik **Run workflow**). Tunggu ±5–8 menit sampai hijau ✅.
+
+## LANGKAH 6 — Unduh & pasang APK
+1. Klik run yang berhasil → bagian **Artifacts** → unduh `QC-Sasirangan-APK` (zip, isinya `app-debug.apk`).
+2. Kirim ke HP, buka, izinkan "Install dari sumber tidak dikenal", lalu pasang.
+3. Setiap kali kamu mengubah kode lalu push, APK baru otomatis dibuat.
+
+## LANGKAH 7 — Pengaturan awal (login sebagai spv)
+Beranda → **Pengaturan**:
+- Saklar izin edit SPV per divisi (default mati = hanya lihat)
+- Angka di belakang koma, normalitas KOH default
+- Batas spesifikasi Min/Maks tiap analisa (di luar batas → merah di layar & PDF)
+
+## Cara pakai analis
+Process → Process Analys → pilih analisa → pilih **tanggal & shift** → isi data (hasil muncul otomatis) → **Finalkan** bila sudah selesai (terkunci; **Buka kunci** tercatat di jejak). Tombol **PDF & Bagikan** membuka menu share HP (WhatsApp/email). Data tersimpan otomatis dan tampil real-time di HP lain; saat sinyal putus tetap bisa input, sinkron otomatis saat online.
+
+## Catatan penting
+- **Kuota gratis Spark** (±50rb baca & 20rb tulis per hari) sangat cukup untuk 10 orang.
+- **Backup**: pakai Riwayat → Ekspor CSV secara berkala (paket gratis tanpa backup otomatis).
+- API key Firebase di APK memang publik; yang melindungi data adalah **Rules** + login, jadi jangan lewati Langkah 4.
+- Jika dua analis mengedit **sheet yang sama** (tanggal+shift+jenis sama) bersamaan, perubahan terakhir yang menang. Gunakan satu analis per lembar.
+- Ganti motif/warna sasirangan di `src/style.css` (variabel `--kain`, `--gold`). Logo/ikon APK masih bawaan Capacitor.
+- Mengubah nama pengguna dari `@qcsasirangan.com`: ubah `DOM` di `src/app.js`.
+
+## Pemecahan masalah
+| Masalah | Solusi |
+|---|---|
+| "Akun belum diatur role-nya" | Dokumen `users/<UID>` belum dibuat / UID salah |
+| "Missing or insufficient permissions" | Rules belum dipublish, atau role salah ketik |
+| Login gagal | Cek username, password, dan Email/Password sudah di-enable |
+| Build gagal di Actions | Buka log merah; pastikan `package.json`, `build.js`, `src/` lengkap |
+| SPV tidak bisa edit | Aktifkan saklar divisi di Pengaturan |
+| Tes cepat di komputer | `npm install && npm run build`, lalu buka folder `www` dengan server lokal (`npx serve www`) |
