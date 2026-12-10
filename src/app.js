@@ -10,7 +10,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const fdate=s=>s?s.split('-').reverse().join('/'):'';
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const autoN=d=>new Date(d+'T00:00').getDay()==1?3:2;
-let me=null,settings={},view={name:'login'},S=null,unsub=null,timer=null,last='[]',pend=null,hist=null,cur=[],hf={t:'',s:''},pk={},fls=[],als=[];
+let me=null,settings={},view={name:'login'},S=null,unsub=null,timer=null,last='[]',pend=null,hist=null,cur=[],hf={t:'',s:''},pk={},fls=[],als=[],loadErr='';
 const mk=(p,t)=>({p,t,u:'%',lbl:p+'b',f:[[p+'k','Botol kosong (g)'],[p+'s','Sampel (g)'],[p+'a','Akhir (g)']],c:r=>{const k=num(r[p+'k']),s=num(r[p+'s']),a=num(r[p+'a']);return s>0&&k!==null&&a!==null?(k+s-a)/s*100:null}});
 const T={
 ffa:{name:'Free Fatty Acid (FFA)',s:'FFA',ico:'drop',rl:'Line',n:9,multi:1,koh:1,rm:'FFA (%) = 25,6 × N KOH × Volume titrasi ÷ Berat sampel',B:[{u:'%',f:[['s','Berat sampel (g)'],['v','Volume titrasi (mL)']],c:(r,N)=>{const s=num(r.s),v=num(r.v);return N>0&&s>0&&v!==null?25.6*N*v/s:null}}]},
@@ -72,7 +72,7 @@ auth.onAuthStateChanged(async u=>{
   try{const d=await db.collection('users').doc(u.uid).get();
     if(!d.exists){toast('Akun belum diatur role-nya');return auth.signOut()}
     me={uid:u.uid,...d.data()};
-    db.collection('settings').onSnapshot(q=>{q.forEach(d=>settings[d.id]=d.data());if(S&&view.name=='sheet')render()});
+    db.collection('settings').onSnapshot(q=>{q.forEach(d=>settings[d.id]=d.data());if(S&&view.name=='sheet')render()},err=>toast('Pengaturan gagal dimuat: '+(err.code||err.message)));
     go('home')}catch(e){toast('Gagal memuat akun: '+e.message);auth.signOut()}
 });
 
@@ -89,7 +89,7 @@ process:()=>hdr('Process')+`<div class=wrap>${mc('flask','Process Analys','FFA, 
 analys:()=>hdr('Process Analys',canEdit('process')?'Bisa input & edit':'Hanya lihat')+`<div class=wrap>${Object.entries(T).map(([k,t])=>mc(t.ico,t.name,k=='alk'?'Beberapa uji per shift • cek standar formula':k=='ka'?'9 sampel • adonan & mie':k=='ffa'?'Beberapa uji per shift • otomatis':t.n+' line • otomatis',`data-a=go data-v=pick data-t=${k}`)).join('')}${mc('hist','Riwayat & Laporan','Filter, PDF, bagikan, ekspor CSV','data-a=hist')}</div>`,
 pick:()=>{const t=T[view.type],d=pk.date||today(),sh=pk.shift||'1',nt=pk.nt||(t.dn||autoN(d));return hdr(t.name,'Pilih tanggal & shift')+`<div class=wrap><div class=note>${esc(t.rm)}</div><label>Tanggal<input id=d type=date value="${d}" data-c=pk></label><label>Shift<select id=sh data-c=pk>${[1,2,3].map(n=>`<option ${n==sh?'selected':''}>${n}</option>`).join('')}</select></label>
  ${t.multi?`<div class=sec>Jumlah uji ${t.lb||t.s} pada shift ini</div><div class=step><button class=sq data-a=nt data-n=-1>−</button><b>${nt} uji</b><button class=sq data-a=nt data-n=1>+</button></div><p style="color:var(--mu);font-size:12px;margin:4px 0 14px">${t.dn?'Default 2 uji per shift.':'Otomatis: Senin 3 uji, hari lain 2 uji.'} Bisa ditambah atau dikurangi.</p>${Array.from({length:nt},(_,i)=>btn('flask',(t.lb||t.s)+' '+(i+1),'alt','open','data-n='+(i+1))).join('')}`:btn('check','Buka lembar','','open')}</div>`},
-sheet:()=>{if(!S)return hdr('Memuat…')+'<div class=wrap>Memuat data…</div>';const t=T[S.type],ro=!canEdit('process')||S.status=='final',fin=S.status=='final',dis=ro?'disabled':'',fv=P().flavours;
+sheet:()=>{if(!S)return hdr('Memuat…')+`<div class=wrap>${loadErr?'Gagal memuat ('+esc(loadErr)+'). Periksa Firestore Rules dan role akun.':'Memuat data…'}</div>`;const t=T[S.type],ro=!canEdit('process')||S.status=='final',fin=S.status=='final',dis=ro?'disabled':'',fv=P().flavours;
  return hdr((t.lb||t.s)+(S.test?' '+S.test:'')+' • Shift '+S.shift,fdate(S.date))+`<div class=wrap><div class=sw><span class="chip ${fin?'f':''}">${fin?'FINAL':'DRAFT'}</span><small style="color:var(--mu)">${esc(S.docNo)}</small></div><div class=note>${esc(t.rm)}</div>
  ${t.alk?`<label>OPR/JA<input class=cell data-k=opr placeholder="mis. SH / 15.00 - 18.00" value="${esc(S.opr)}" ${dis}></label><datalist id=adl>${Object.entries(P().alk).map(([c,v])=>`<option value="${c}">${esc(v.color)}</option>`).join('')}</datalist>`:''}
  ${t.koh?`<label>Normalitas KOH<input class=cell data-k=koh inputmode=decimal value="${esc(S.koh)}" ${dis}></label>`:''}
@@ -114,13 +114,13 @@ function recalc(){const t=T[S.type];if(t.alk)return recalcAlk();const sum=t.B.ma
 
 function openSheet(type,date,shift,n){
   if(!date)return toast('Pilih tanggal');
-  const t=T[type],id=`${type}_${date}_S${shift}${n?'_T'+n:''}`;if(unsub)unsub();S=null;last='[]';pend=null;go('sheet',type);
+  const t=T[type],id=`${type}_${date}_S${shift}${n?'_T'+n:''}`;if(unsub)unsub();S=null;last='[]';pend=null;loadErr='';go('sheet',type);
   unsub=db.collection('process_sheets').doc(id).onSnapshot(snap=>{
     if(snap.metadata.hasPendingWrites)return;
     let d;if(snap.exists)d={...snap.data(),id};else if(S&&S.id==id)return;
     else d={id,type,date,shift:String(shift),...(n?{test:+n}:{}),docNo:`QC-PRC-${t.s}-${date.replace(/-/g,'')}-S${shift}${n?'-T'+n:''}`,koh:P().koh||'',status:'draft',rows:Array.from({length:t.n},()=>({}))};
     if(typing()){pend=d;return}
-    S=d;last=snap();render()});
+    S=d;last=snap();render()},err=>{loadErr=err.code||err.message;toast('Gagal memuat: '+loadErr);render()});
 }
 document.addEventListener('focusout',()=>{if(pend&&view.name=='sheet'){const d=pend;pend=null;setTimeout(()=>{if(!typing()){S=d;last=snap();render()}},60)}});
 const snap=()=>JSON.stringify([S.rows,S.koh||'',S.opr||'']);
