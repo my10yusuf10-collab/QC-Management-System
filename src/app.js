@@ -2,7 +2,7 @@ firebase.initializeApp(FIREBASE_CONFIG);
 const auth=firebase.auth(),db=firebase.firestore();
 db.settings({experimentalForceLongPolling:true,experimentalAutoDetectLongPolling:false,merge:true});
 db.enablePersistence().catch(()=>{});
-const $=s=>document.querySelector(s),DOM='@qcsasirangan.com',VER='1.2.3',TS=()=>firebase.firestore.FieldValue.serverTimestamp();
+const $=s=>document.querySelector(s),DOM='@qcsasirangan.com',VER='1.2.4',TS=()=>firebase.firestore.FieldValue.serverTimestamp();
 const IC={back:'M15 18l-6-6 6-6',chev:'M9 6l6 6-6 6',out:'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9',plus:'M12 5v14M5 12h14',x:'M18 6L6 18M6 6l12 12',pdf:'M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5M9 13h6M9 17h6',check:'M20 6L9 17l-5-5',lock:'M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z',unlock:'M7 11V8a5 5 0 019.5-2M5 11h14v10H5z',clock:'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18',dl:'M12 3v12m0 0l-4-4m4 4l4-4M5 21h14',flask:'M9 3h6M10 3v6L5 19a2 2 0 002 2h10a2 2 0 002-2l-5-10V3',box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',grain:'M12 21V8M12 8c0-3 2-5 4-5 0 3-1 5-4 5zM12 8C12 5 10 3 8 3c0 3 1 5 4 5zM12 14c0-3 2-5 4-5 0 3-1 5-4 5zM12 14c0-3-2-5-4-5 0 3 1 5 4 5z',fac:'M3 21V10l6 4v-4l6 4V6h3v15z',sl:'M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6',hist:'M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 7v5l3 2',drop:'M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z',layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',wave:'M3 9c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0',pulse:'M3 12h4l3-8 4 16 3-8h4'};
 const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]}"/></svg>`;
 const DIV={fg:['box','Finish Good (FG)'],rm:['grain','Raw Material (RM)'],process:['fac','Process']};
@@ -121,10 +121,10 @@ function openSheet(type,date,shift,n){
     let d;if(snap.exists)d={...snap.data(),id};else if(S&&S.id==id)return;
     else d={id,type,date,shift:String(shift),...(n?{test:+n}:{}),docNo:`QC-PRC-${t.s}-${date.replace(/-/g,'')}-S${shift}${n?'-T'+n:''}`,koh:P().koh||'',status:'draft',rows:Array.from({length:t.n},()=>({}))};
     if(typing()){pend=d;return}
-    S=d;last=snap();render()},err=>{loadErr=err.code||err.message;toast('Gagal memuat: '+loadErr);render()});
+    S=d;last=stamp();render()},err=>{loadErr=err.code||err.message;toast('Gagal memuat: '+loadErr);render()});
 }
-document.addEventListener('focusout',()=>{if(pend&&view.name=='sheet'){const d=pend;pend=null;setTimeout(()=>{if(!typing()){S=d;last=snap();render()}},60)}});
-const snap=()=>JSON.stringify([S.rows,S.koh||'',S.opr||'']);
+document.addEventListener('focusout',()=>{if(pend&&view.name=='sheet'){const d=pend;pend=null;setTimeout(()=>{if(!typing()){S=d;last=stamp();render()}},60)}});
+const stamp=()=>JSON.stringify([S.rows,S.koh||'',S.opr||'']);
 function diff(){const [o=[],k0='',p0='']=JSON.parse(last||'[]'),c=[];if((S.koh||'')!==k0)c.push(`KOH: ${k0||'-'}→${S.koh||'-'}`);if((S.opr||'')!==p0)c.push(`OPR/JA: ${p0||'-'}→${S.opr||'-'}`);S.rows.forEach((r,i)=>{new Set([...Object.keys(r),...Object.keys(o[i]||{})]).forEach(k=>{if((o[i]?.[k]??'')!==(r[k]??''))c.push(`${T[S.type].rl} ${i+1} ${k}: ${o[i]?.[k]||'-'}→${r[k]||'-'}`)})});if(o.length!=S.rows.length)c.push(`jumlah baris ${o.length}→${S.rows.length}`);return c}
 function save(act){
   if(!S||!canEdit('process'))return;
@@ -133,7 +133,7 @@ function save(act){
   const ref=db.collection('process_sheets').doc(S.id);
   ref.set({...S,updatedBy:me.name,updatedUid:me.uid,updatedAt:TS()}).catch(e=>toast(e.message));
   ref.collection('audit').add({by:me.name,at:TS(),action:act,detail:c.slice(0,25).join('; ')}).catch(()=>{});
-  last=snap();
+  last=stamp();
 }
 document.addEventListener('input',e=>{const el=e.target;
   if(el.classList.contains('fi')){fls[el.dataset.i][el.dataset.k]=el.value;return}
