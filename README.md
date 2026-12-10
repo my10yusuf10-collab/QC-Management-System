@@ -85,3 +85,25 @@ Process → Process Analys → pilih analisa → pilih **tanggal & shift** → i
 | Build gagal di Actions | Buka log merah; pastikan `package.json`, `build.js`, `src/` lengkap |
 | SPV tidak bisa edit | Aktifkan saklar divisi di Pengaturan |
 | Tes cepat di komputer | `npm install && npm run build`, lalu buka folder `www` dengan server lokal (`npx serve www`) |
+
+---
+## Versi 1.1
+- Tampilan baru lebih elegan (ikon garis, tombol & kartu baru)
+- FFA/AV/Kadar Lemak memakai **Line 1, 2, …** (baris kosong dilewati di PDF; Line 4 kosong → laporan langsung Line 3 lalu Line 5)
+- **FFA multi-uji per shift**: FFA 1, 2, 3 (otomatis Senin 3 uji, hari lain 2 uji; bisa ditambah/dikurangi)
+- **Kadar Air**: kode flavour, 2 bagian (Adonan Mie & Mie Blender), laporan PDF landscape
+- Pengaturan (SPV): daftar flavour + nama lengkap + standar KA adonan/mie
+- Semua jenis awal 9 baris; menu **Alkali** disiapkan (menunggu rumus)
+- Update cukup mengganti `src/app.js` dan `src/style.css` (jangan timpa `firebase-config.js`). Aturan Firestore tidak berubah.
+
+## Versi 1.2 — Alkali
+- Menu **Alkali** aktif: beberapa uji per shift (default 2, bisa 1–8), kolom OPR/JA, tiap kolom (tangki): Kd. Lot, formula, volume (L), viskositas, pH, SG. Awal 9 kolom, bisa ditambah.
+- Nilai di luar standar formula berwarna merah (layar & PDF). Standar awal dari tabel NDBJM-PDQC-30; bisa diubah di **Pengaturan → Standar Formula Alkali**.
+- PDF Alkali berbentuk tabel mendatar seperti catatan kertas.
+- Perbaikan: perubahan Normalitas KOH / OPR/JA kini ikut tersimpan walau tidak ada baris yang diubah.
+- Update: ganti `src/app.js` dan `src/style.css` saja.
+
+## Versi 1.3 — MAMAH
+- Nama aplikasi: **MAMAH** = Master Manajemen Analisis Hasil (tampil di login, Beranda, dan PDF).
+- Logo baru (huruf M bermotif sasirangan) di aplikasi dan ikon APK. Ikon dibuat otomatis oleh `make-icons.py` saat build.
+- Update: ganti `src/app.js`, `src/index.html`, `capacitor.config.json`, `.github/workflows/build-apk.yml`, dan tambahkan `make-icons.py` (di folder paling luar).
