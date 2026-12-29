@@ -55,3 +55,26 @@ label input,label select{margin-top:5px;text-transform:none;letter-spacing:0}
 #toast.on{opacity:1}
 input.bad{border-color:#ff6b6b;color:#ff9a9a;background:rgba(255,80,80,.12)}
 summary{padding:6px 0;cursor:pointer;color:var(--tx);font-size:15px}details.fr{border-top:1px solid rgba(255,255,255,.1);margin-top:6px}
+select.bad{border-color:#ff6b6b;color:#ff9a9a;background:rgba(255,80,80,.12)}
+/* Tema terang untuk menu RM */
+body.lt{--tx:#14201a;--mu:#4b5a52;--gold:#0e5230;--ln:rgba(0,0,0,.2);background:#f5f6f7!important;color:var(--tx)}
+body.lt::before{display:none}
+.lt .top{background:#0e5230;color:#fff;border-bottom-color:#0a3a24}
+.lt .top small{color:#d6ecde}
+.lt .bk{color:#fff;border-color:rgba(255,255,255,.55)}
+.lt .mc,.lt .card,.lt .row{background:#fff;border-color:#c9d1cc;color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.lt .row{border-left-color:#0e5230}
+.lt .tile{background:#e8f3ec;border-color:#bcd8c6;color:#0e5230}
+.lt input,.lt select{background:#fff;color:#14201a;border-color:#aeb8b2}
+.lt input.bad,.lt select.bad{background:#fdecea;color:#c62828;border-color:#c62828}
+.lt .btn.alt{background:#fff;color:#14201a;border-color:#aeb8b2}
+.lt .btn.gold{color:#1b1505}
+.lt .note{background:#fff8e1;color:#333;border-color:#e6d28a}
+.lt .res{color:#0a7a3c}.lt .res.bad{color:#c62828}
+.lt .fn,.lt label,.lt p{color:#4b5a52}
+.lt .sec,.lt .bh,.lt .no{color:#0e5230}
+.lt .chip{background:#fff3cd;color:#7a5b00;border-color:#e6d28a}.lt .chip.f{background:#d9f2e3;color:#0a5a2c;border-color:#9fd3b5}
+.lt .au{border-bottom-color:#dde3df}.lt summary{color:#14201a}.lt details.fr{border-top-color:#dde3df}
+.lt #toast{background:#14201aee;color:#fff}
+.lt .sq{background:#fff;color:#0e5230}
+.lt .tg{background:#c9d1cc}.lt .tg:checked{background:#0e5230}

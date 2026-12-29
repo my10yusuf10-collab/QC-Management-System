@@ -107,3 +107,34 @@ Process → Process Analys → pilih analisa → pilih **tanggal & shift** → i
 - Nama aplikasi: **MAMAH** = Master Manajemen Analisis Hasil (tampil di login, Beranda, dan PDF).
 - Logo baru (huruf M bermotif sasirangan) di aplikasi dan ikon APK. Ikon dibuat otomatis oleh `make-icons.py` saat build.
 - Update: ganti `src/app.js`, `src/index.html`, `capacitor.config.json`, `.github/workflows/build-apk.yml`, dan tambahkan `make-icons.py` (di folder paling luar).
+
+## Versi 1.4.0
+- Logo baru (dari gambar MAMAH) di aplikasi dan ikon APK; warna status bar & navigasi HP disamakan dengan tema.
+- PDF hitam-putih tanpa nama lain, hasil dicetak tebal, tanpa rata-rata/n. Kadar Air: kiri Adonan, kanan Block Mie.
+- Laporan Shift (gabungan semua analisa, kolom Sesuai / Tidak Sesuai bertanda centang), nama analis bisa diganti.
+- Pengaturan Proses (menu Process): standar FFA/AV/FC, flavour, standar Alkali (33 formula, bisa dicari & direset).
+- Ruang Arsip: lembar FINAL bisa diarsipkan dan dikembalikan.
+- Perlu Publish ulang `firestore.rules` agar akun process bisa menyimpan Pengaturan Proses.
+
+## Versi 1.5.0
+- Angka di belakang koma per parameter (FFA, AV, Lemak, Kadar Air) di Pengaturan Proses.
+- Nama analis: 3 pilihan kode (FAJ, SUG, IMB), bisa diubah di Pengaturan Proses; dipilih saat membuka lembar.
+- PDF Alkali mengikuti format lembar kertas (SH I/II/III, OPR/JA, Kd. Lot, VISC/PH/SG). Laporan Shift punya tombol PDF Alkali gabungan.
+- PDF Kadar Air lengkap, dua kolom utama: Adonan Mie (kiri) dan Block Mie (kanan). Nama baris "Sampel" diganti "Line".
+- Update: ganti `src/app.js` saja. Aturan Firestore tidak berubah.
+
+## Versi 1.6.0 — PAMAN QC
+- Nama aplikasi: **PAMAN QC** = Program Aplikasi Manajemen Analisis Quality Control (logo baru huruf P).
+- Menu Rapid Test (batas maksimal per flavour/umum, penanda dan kolom Resampling per line).
+- AV, Kadar Lemak, Kadar Air: kode flavour per sampel, satu line bisa banyak sampel, standar per flavour di Pengaturan.
+- Kadar Air: BLOCK MIE diganti FINISH GOOD.
+- Laporan: satu PDF memuat semua uji pada shift (FFA 1, FFA 2, Alkali 1, Alkali 2), simbol ✓/✗, kolom hasil diarsir, isian lengkap.
+- Pengaturan (menu Process): warna latar menu Process, angka di belakang koma per parameter, nama analis, standar, flavour, Alkali.
+- Update: ganti `src/app.js`, `src/index.html`, `capacitor.config.json`, dan tambahkan/ganti `src/logo.png`. Aturan Firestore tidak berubah.
+
+## Versi 1.7.0
+- Process: Rapid Test dengan Resampling 1–3x, daftar nama analis bisa ditambah/diubah, laporan memakai warna hijau/merah di kolom hasil (tanpa simbol), standar per flavour untuk AV, Lemak, Kadar Air, Rapid Test.
+- Menu Urgent di Process dan RM (uji di luar shift, bertanda URGENT).
+- Divisi RM (tampilan terang): Tepung (Gluten, Iron Spot, Kadar Abu), Minyak Goreng (FFA & POV), Seasoning (Kadar Air per lot), Laporan RM, Pengaturan RM. Cangkang & Ingredient: segera hadir.
+- Koleksi baru rm_data memakai aturan Firestore baru (publish ulang firestore.rules).
+- Update: ganti src/app.js dan src/style.css, lalu Publish ulang Rules di Firebase.

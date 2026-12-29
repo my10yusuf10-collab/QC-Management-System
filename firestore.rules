@@ -7,10 +7,12 @@ service cloud.firestore {
     function canR(d) { return inn() && (role() == d || role() == 'spv'); }
     function canW(d) { return inn() && (role() == d || spvEdit(d)); }
 
+    function onlyKeys(k) { return resource == null ? request.resource.data.keys().hasOnly(k) : request.resource.data.diff(resource.data).affectedKeys().hasOnly(k); }
+
     match /users/{u} { allow read: if request.auth != null && request.auth.uid == u; }
     match /settings/{d} {
       allow read: if inn();
-      allow write: if inn() && role() == 'spv';
+      allow write: if inn() && (role() == 'spv' || (role() == 'process' && d == 'process' && onlyKeys(['koh','limits','flavours','alk'])) || (role() == 'rm' && d == 'rm' && onlyKeys(['cfg'])));
     }
     match /process_sheets/{id} {
       allow read: if canR('process');
@@ -21,6 +23,13 @@ service cloud.firestore {
       }
     }
     match /fg_data/{id} { allow read: if canR('fg'); allow create, update: if canW('fg'); }
-    match /rm_data/{id} { allow read: if canR('rm'); allow create, update: if canW('rm'); }
+    match /rm_data/{id} {
+      allow read: if canR('rm');
+      allow create, update: if canW('rm');
+      match /audit/{a} {
+        allow read: if canR('rm');
+        allow create: if canW('rm');
+      }
+    }
   }
 }
