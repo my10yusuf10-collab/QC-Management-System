@@ -78,3 +78,6 @@ body.lt::before{display:none}
 .lt #toast{background:#14201aee;color:#fff}
 .lt .sq{background:#fff;color:#0e5230}
 .lt .tg{background:#c9d1cc}.lt .tg:checked{background:#0e5230}
+.warn{color:#ff8a8a!important}.lt .warn{color:#c62828!important}
+.rl{color:#ffb74d}.lt .rl{color:#e65100}
+.rsb{border-color:#ffb74d;color:#ffb74d}.lt .rsb{border-color:#e65100;color:#e65100}
